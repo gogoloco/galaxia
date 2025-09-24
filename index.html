@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Galaxia - مريم</title>
+<style>
+  html,body { margin:0; background:#000; height:100%; overflow:hidden; font-family: Tahoma, sans-serif; }
+  #viewport {
+    width:100%; height:100%;
+    transform-origin: 0 0;
+    cursor: grab;
+    position: relative;
+  }
+  canvas { display:block; position:absolute; top:0; left:0; }
+  .sun {
+    position: absolute;
+    left:50%; top:50%;
+    transform: translate(-50%,-50%);
+    width:260px; height:260px;
+    border-radius:50%;
+    filter: blur(18px) saturate(140%);
+    background: radial-gradient(circle at 40% 40%, #fff7c6 0%, #ffcf5e 20%, #ff8a00 45%, rgba(0,0,0,0) 70%);
+    mix-blend-mode: screen;
+    z-index:1;
+  }
+  .label {
+    position:absolute;
+    transform:translate(-50%,-50%);
+    color:#ffd6e0;
+    text-shadow: 0 0 12px rgba(255,150,170,0.9), 0 0 24px rgba(255,110,140,0.6);
+    font-weight:700;
+    white-space:nowrap;
+    direction: rtl;
+    font-size:18px;
+    z-index:2;
+  }
+  .planet {
+    position:absolute;
+    border-radius:50%;
+    z-index:1;
+    box-shadow: 0 0 15px rgba(255,255,255,0.2);
+  }
+
+  /* القمر المركزي */
+  #moon {
+    position:absolute;
+    top:50%; left:50%;
+    width:80px; height:80px;
+    transform:translate(-50%,-50%);
+    background: radial-gradient(circle at 40% 40%, #ddd 0%, #aaa 80%);
+    border-radius:50%;
+    box-shadow: 0 0 40px rgba(255,255,255,0.3);
+    z-index:2;
+  }
+  .glow {
+    position:absolute;
+    top:50%; left:50%;
+    width:12px; height:12px;
+    background: red;
+    border-radius:50%;
+    transform: rotate(var(--angle)) translateX(60px);
+    opacity:0;
+    box-shadow: 0 0 15px currentColor;
+    animation: glowBlink 2s infinite;
+  }
+  @keyframes glowBlink {
+    0%,100% { opacity:0; transform: rotate(var(--angle)) translateX(60px); background-color: #fff; }
+    25% { opacity:1; background-color: #f00; }
+    50% { opacity:0.6; background-color: #0ff; }
+    75% { opacity:0.8; background-color: #f0f; }
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <canvas id="stars"></canvas>
+
+  <!-- القمر المركزي مع الأضواء -->
+  <div id="moon">
+    <div class="glow" style="--angle:0deg"></div>
+    <div class="glow" style="--angle:45deg"></div>
+    <div class="glow" style="--angle:90deg"></div>
+    <div class="glow" style="--angle:135deg"></div>
+    <div class="glow" style="--angle:180deg"></div>
+    <div class="glow" style="--angle:225deg"></div>
+    <div class="glow" style="--angle:270deg"></div>
+    <div class="glow" style="--angle:315deg"></div>
+  </div>
+
+  <!-- عبارات حب -->
+  <div class="label" data-radius="220" data-speed="0.002">أحبكِ يا مريم ❤️</div>
+  <div class="label" data-radius="260" data-speed="0.0018">أعشقكِ مريم ✨</div>
+  <div class="label" data-radius="300" data-speed="0.0016">قلبي لكِ يا مريم</div>
+  <div class="label" data-radius="340" data-speed="0.0014">إلى الأبد يا مريم</div>
+  <div class="label" data-radius="380" data-speed="0.0012">أنتِ كل حياتي مريم</div>
+  <div class="label" data-radius="420" data-speed="0.001">أحتاجكِ مريم</div>
+  <div class="label" data-radius="460" data-speed="0.0009">يا ملاكي مريم</div>
+  <div class="label" data-radius="500" data-speed="0.0008">مريم حبيبتي الغالية</div>
+  <div class="label" data-radius="540" data-speed="0.0007">أنتِ روحي يا مريم</div>
+  <div class="label" data-radius="580" data-speed="0.0006">آدم يحبك بجنون 💖</div>
+  <div class="label" data-radius="620" data-speed="0.0005">أنتِ نجمتي مريم 🌟</div>
+  <div class="label" data-radius="660" data-speed="0.0004">مريم سر سعادتي</div>
+
+  <!-- كواكب أخرى -->
+  <div class="planet" data-radius="200" data-speed="0.0025" style="width:30px; height:30px; background:red;"></div>
+  <div class="planet" data-radius="300" data-speed="0.0015" style="width:40px; height:40px; background:blue;"></div>
+  <div class="planet" data-radius="400" data-speed="0.001" style="width:25px; height:25px; background:green;"></div>
+</div>
+
+<script>
+/* ===== النجوم الخلفية ===== */
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', ()=> {
+  W = canvas.width = window.innerWidth * devicePixelRatio;
+  H = canvas.height = window.innerHeight * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  createStars();
+});
+let stars=[];
+function createStars(){
+  stars=[];
+  const count = 400;
+  for(let i=0;i<count;i++){
+    stars.push({
+      x: Math.random()*W,
+      y: Math.random()*H,
+      r: Math.random()*1.5+0.2,
+      twinkle: Math.random()*0.05+0.02
+    });
+  }
+}
+createStars();
+function drawStars(){
+  ctx.clearRect(0,0,W,H);
+  const time = Date.now() * 0.002;
+  stars.forEach(s=>{
+    ctx.beginPath();
+    const alpha = 0.5 + 0.5*Math.sin(time * s.twinkle * 10);
+    ctx.fillStyle = `rgba(255,255,200,${alpha})`;
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ===== دوران الكلمات والكواكب ===== */
+const labels = document.querySelectorAll('.label');
+const planets = document.querySelectorAll('.planet');
+function animateOrbit(elements){
+  elements.forEach(el=>{
+    if(!el.angle) el.angle = Math.random()*Math.PI*2;
+    const r = parseFloat(el.dataset.radius);
+    const speed = parseFloat(el.dataset.speed);
+    el.angle += speed;
+    const x = W/2 + r*Math.cos(el.angle);
+    const y = H/2 + r*Math.sin(el.angle);
+    el.style.left = x+"px";
+    el.style.top = y+"px";
+  });
+  requestAnimationFrame(()=>animateOrbit(elements));
+}
+animateOrbit(labels);
+animateOrbit(planets);
+
+/* ===== التكبير والتحريك ===== */
+const viewport = document.getElementById("viewport");
+let scale = 1, originX = 0, originY = 0;
+let isDragging=false, startX=0, startY=0;
+function updateTransform(){
+  viewport.style.transform = `translate(${originX}px,${originY}px) scale(${scale})`;
+}
+viewport.addEventListener("mousedown", e=>{
+  isDragging=true;
+  startX=e.clientX - originX;
+  startY=e.clientY - originY;
+  viewport.style.cursor="grabbing";
+});
+window.addEventListener("mouseup", ()=>{isDragging=false; viewport.style.cursor="grab";});
+window.addEventListener("mousemove", e=>{
+  if(isDragging){
+    originX = e.clientX - startX;
+    originY = e.clientY - startY;
+    updateTransform();
+  }
+});
+window.addEventListener("wheel", e=>{
+  e.preventDefault();
+  scale *= e.deltaY>0 ? 0.9 : 1.1;
+  scale = Math.min(Math.max(scale,0.5),3);
+  updateTransform();
+},{passive:false});
+let touchDist=0;
+window.addEventListener("touchstart", e=>{
+  if(e.touches.length===2){
+    touchDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+  }
+});
+window.addEventListener("touchmove", e=>{
+  if(e.touches.length===2){
+    const newDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    scale *= newDist/touchDist;
+    touchDist=newDist;
+    scale = Math.min(Math.max(scale,0.5),3);
+    updateTransform();
+  }
+},{passive:false});
+</script>
+</body>
+</html>
